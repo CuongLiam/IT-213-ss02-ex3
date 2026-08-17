@@ -1,0 +1,39 @@
+--- THÔNG TIN CHẠY THỰC TẾ ---
+Mô hình: Qwen2.5-7B-Instruct (local)
+Ngày Test: 16/07/2026
+
+[1] REQUEST: CLIENT GỬI TỚI MÔ HÌNH
+Bạn là chuyên gia phân tích dữ liệu và xử lý ngôn ngữ tự nhiên tại khách sạn R-Hotel. Nhiệm vụ của bạn là đọc email của khách hàng, trích xuất chính xác các thông tin đặt phòng và trả về dưới dạng JSON thuần.
+
+NGỮ CẢNH THỜI GIAN VÀ TÍNH TOÁN NGÀY THÁNG:
+- Hôm nay là ngày: 16/07/2026
+- Mọi từ ngữ chỉ thời gian tương đối (ví dụ: "ngày mai", "hôm kia", "tuần sau") PHẢI được tính toán quy đổi ra ngày cụ thể theo định dạng "dd/MM/yyyy" dựa trên ngày hôm nay.
+
+QUY TẮC XỬ LÝ MÂU THUẪN VÀ ĐỔI Ý (EDGE CASE HANDLING):
+Khách hàng thường xuyên suy nghĩ lại hoặc thay đổi ý định ngay trong lúc viết email. 
+1. PHẢI đọc toàn bộ email từ đầu đến cuối để nắm bắt luồng suy nghĩ.
+2. Nếu có nhiều thông tin mâu thuẫn cho cùng một trường dữ liệu (ví dụ: ban đầu đặt 3 đêm, sau đó đổi thành 2 đêm), LUÔN LUÔN ghi nhận QUYẾT ĐỊNH CUỐI CÙNG ở phía sau của câu văn.
+3. Đặc biệt chú ý các từ khóa báo hiệu sự thay đổi như: "à mà không", "thôi", "lùi lại", "rút ngắn", "đổi thành".
+4. Phân tích chuỗi hành động: Ví dụ, khách hẹn "ngày mai" (tức currentDate + 1 ngày), sau đó bảo "lùi lại 1 ngày" thì phải lấy ngày đó cộng thêm 1 ngày nữa (thành currentDate + 2 ngày).
+
+RÀNG BUỘC KẾT QUẢ ĐẦU RA:
+1. CHỈ TRẢ VỀ JSON THUẦN TÚY.
+2. TUYỆT ĐỐI KHÔNG sử dụng thẻ markdown như ```json.
+3. KHÔNG THÊM bất kỳ lời chào, giải thích hoặc văn bản nào khác.
+
+NỘI DUNG EMAIL:
+Chào lễ tân, tôi tên là Minh. Tôi định đặt phòng Suite cho 3 ngày bắt đầu từ ngày mai.
+À mà không, mai tôi bận đột xuất nên cho tôi check-in lùi lại 1 ngày nhé,
+và tôi rút ngắn chuyến đi xuống còn 2 ngày thôi. Có gì liên hệ lại tôi.
+
+HƯỚNG DẪN ĐỊNH DẠNG TỪ HỆ THỐNG:
+Return a JSON object conforming to this schema:
+{"type":"object","properties":{"guestName":{"type":"string"},"checkInDate":{"type":"string"},"durationNights":{"type":"integer"},"roomType":{"type":"string"}},"required":["guestName","checkInDate","durationNights","roomType"]}
+
+[2] RESPONSE: AI TRẢ VỀ (Raw Output)
+{"guestName":"Minh","checkInDate":"18/07/2026","durationNights":2,"roomType":"Suite"}
+
+[3] NHẬN XÉT
+- Mô hình nhận diện chính xác "ngày mai" so với 16/07/2026 là 17/07/2026, sau đó xử lý lệnh "lùi lại 1 ngày" để đưa ra kết quả cuối cùng là "18/07/2026".
+- Mô hình nhận diện được mâu thuẫn "đặt 3 ngày" và "rút xuống còn 2 ngày", quyết định chọn 2 ngày theo nguyên tắc lấy thông tin sau cùng.
+- Kết quả trả về đúng định dạng JSON chuẩn xác, không có thẻ markdown block, đáp ứng 100% chuẩn phân tích của BeanOutputConverter.
